@@ -14,7 +14,7 @@ AI-agent quality is broader than checking whether a chat screen returns a `200`.
 - **MCP tools:** `get_order` and `create_return_draft` are exposed by a local stdio MCP server.
 - **API + contract testing:** Playwright API tests validate behavior and the JSON response schema with AJV.
 - **E2E testing:** Playwright tests the browser flow and visible MCP tool trace.
-- **Evals:** a versioned JSONL golden set validates tool selection, useful behavior, prompt-injection refusal, and synthetic PII handling.
+- **Evals:** a versioned JSONL golden set validates intent/relevance, tool selection, grounded faithfulness to tool results, prompt-injection refusal, and synthetic PII handling.
 - **Safety by design:** no payment/refund execution, no real PII, no real order/customer data, and no API keys in source control.
 
 This is a portfolio lab, not a production framework. The default agent is a deterministic test double; it does not claim that real LLM behavior is deterministic or that these tests replace model-specific evaluation.
@@ -30,7 +30,7 @@ Browser UI ──POST /api/chat──> SupportAgent ──> SupportTools
 Claude demo (optional) ──> MCP client ──stdio──> MCP server ──> SupportTools
 ```
 
-The deterministic agent is a **test double**, not a claim that LLM behavior is deterministic. In a production project, run semantic evals against a pinned model and report relevance, faithfulness, safety, latency, and cost separately.
+The deterministic agent is a **test double**, not a claim that LLM behavior is deterministic. The evals provide observable relevance and grounded-faithfulness checks: they verify the expected intent/tool and compare essential answer facts with the actual synthetic tool result. In a production project, complement this with semantic evals against a pinned model and report relevance, faithfulness, safety, latency, and cost separately.
 
 ## Quick start
 
@@ -90,7 +90,7 @@ Run `npm test` to execute type-checking and all four test layers.
 
 ## Suggested LinkedIn description
 
-> Built a public TypeScript lab for quality engineering of MCP-enabled AI agents: Playwright API/E2E coverage, AJV contract checks, versioned JSONL behavior evals, tool-trace assertions, and prompt-injection/PII safety cases — all with synthetic data and no credentials.
+> Built a public TypeScript lab for quality engineering of MCP-enabled AI agents: Playwright API/E2E coverage, AJV contract checks, versioned JSONL behavior evals with relevance and grounded-faithfulness assertions, tool-trace checks, and prompt-injection/PII safety cases — all with synthetic data and no credentials.
 
 ## References
 
