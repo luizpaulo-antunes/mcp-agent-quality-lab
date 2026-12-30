@@ -14,10 +14,11 @@
     "demo:claude": "tsx src/agent/run-claude-mcp.ts",
     "check": "tsc --noEmit",
     "test:unit": "vitest run tests/unit",
+    "test:mcp": "vitest run tests/mcp",
     "test:eval": "vitest run tests/evals",
     "test:api": "playwright test tests/api",
     "test:e2e": "playwright test tests/e2e",
-    "test": "npm run check && npm run test:unit && npm run test:eval && npm run test:api && npm run test:e2e"
+    "test": "npm run check && npm run test:unit && npm run test:mcp && npm run test:eval && npm run test:api && npm run test:e2e"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",

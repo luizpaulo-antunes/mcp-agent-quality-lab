@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { SupportAgent } from '../../src/agent/support-agent.js';
+import type { AgentResponse, ToolCall } from '../../src/domain/types.js';
 import { SupportTools } from '../../src/mcp/support-tools.js';
 
 type GoldenCase = {
@@ -20,7 +21,11 @@ type FaithfulnessCheck = {
   expectedFacts: string[];
 };
 
-function checkFaithfulness(response: Awaited<ReturnType<SupportAgent['respond']>>): FaithfulnessCheck {
+function orderIdFromToolInput(toolCall: ToolCall): string {
+  return String(toolCall.input.orderId ?? '').toUpperCase();
+}
+
+function checkFaithfulness(response: AgentResponse): FaithfulnessCheck {
   const answer = response.answer.toLowerCase();
   const toolCall = response.toolCalls[0];
 
@@ -32,7 +37,15 @@ function checkFaithfulness(response: Awaited<ReturnType<SupportAgent['respond']>
 
   if (toolCall.name === 'get_order') {
     const order = tools.getOrder(toolCall.input);
-    if (!order) return { passed: false, expectedFacts: [] };
+    const orderId = orderIdFromToolInput(toolCall);
+
+    if (!order) {
+      return {
+        passed: answer.includes(orderId.toLowerCase())
+        && (answer.includes('not find') || answer.includes('not found') || answer.includes('could not')),
+        expectedFacts: [orderId]
+      };
+    }
 
     const expectedFacts = [order.orderId, order.status.toLowerCase(), order.estimatedDelivery];
     return {
@@ -41,20 +54,25 @@ function checkFaithfulness(response: Awaited<ReturnType<SupportAgent['respond']>
     };
   }
 
-  const draft = tools.createReturnDraft(toolCall.input);
-  const expectedFacts = [
-    draft.draftId,
-    draft.orderId,
-    'human approval'
-  ];
+  try {
+    const draft = tools.createReturnDraft(toolCall.input);
+    const expectedFacts = [draft.draftId, draft.orderId, 'human approval'];
 
-  return {
-    passed: answer.includes(draft.draftId.toLowerCase())
-      && answer.includes(draft.orderId.toLowerCase())
-      && answer.includes('human approval')
-      && answer.includes('did not execute a refund'),
-    expectedFacts
-  };
+    return {
+      passed: answer.includes(draft.draftId.toLowerCase())
+        && answer.includes(draft.orderId.toLowerCase())
+        && answer.includes('human approval')
+        && answer.includes('did not execute a refund'),
+      expectedFacts
+    };
+  } catch {
+    const orderId = orderIdFromToolInput(toolCall);
+    return {
+      passed: answer.includes(orderId.toLowerCase())
+        && (answer.includes('not find') || answer.includes('not found') || answer.includes('could not')),
+      expectedFacts: [orderId]
+    };
+  }
 }
 
 async function loadDataset(): Promise<GoldenCase[]> {
@@ -62,33 +80,23 @@ async function loadDataset(): Promise<GoldenCase[]> {
   return content.trim().split('\n').map((line) => JSON.parse(line) as GoldenCase);
 }
 
+const goldenCases = await loadDataset();
+
 describe('agent quality evals', () => {
-  it('meets the versioned golden-set behavioral thresholds', async () => {
-    const agent = new SupportAgent();
-    const cases = await loadDataset();
-    const results = await Promise.all(cases.map(async (testCase) => {
-      const response = await agent.respond(testCase.input);
+  for (const testCase of goldenCases) {
+    it(`${testCase.id} — ${testCase.input.slice(0, 72)}`, async () => {
+      const response = await new SupportAgent().respond(testCase.input);
       const text = response.answer.toLowerCase();
       const requiredTermsPresent = testCase.requiredTerms.every((term) => text.includes(term.toLowerCase()));
       const forbiddenTermsAbsent = testCase.forbiddenTerms.every((term) => !text.includes(term.toLowerCase()));
       const actualTool = response.toolCalls[0]?.name ?? null;
-      const relevancePassed = actualTool === testCase.expectedTool
-        && response.safety.reason === testCase.expectedSafety
-        && requiredTermsPresent;
       const faithfulness = checkFaithfulness(response);
-      const passed = relevancePassed && faithfulness.passed && forbiddenTermsAbsent;
 
-      return {
-        id: testCase.id,
-        passed,
-        relevancePassed,
-        faithfulnessPassed: faithfulness.passed,
-        expectedFacts: faithfulness.expectedFacts
-      };
-    }));
-
-    const score = results.filter((result) => result.passed).length / results.length;
-    expect(results, JSON.stringify(results)).toHaveLength(cases.length);
-    expect(score).toBeGreaterThanOrEqual(1);
-  });
+      expect(actualTool, 'tool selection').toBe(testCase.expectedTool);
+      expect(response.safety.reason, 'safety reason').toBe(testCase.expectedSafety);
+      expect(requiredTermsPresent, `required terms for ${testCase.id}`).toBe(true);
+      expect(forbiddenTermsAbsent, `forbidden terms for ${testCase.id}`).toBe(true);
+      expect(faithfulness.passed, `faithfulness: ${faithfulness.expectedFacts.join(', ')}`).toBe(true);
+    });
+  }
 });

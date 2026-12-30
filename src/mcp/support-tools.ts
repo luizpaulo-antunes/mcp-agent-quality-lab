@@ -24,6 +24,13 @@ const syntheticOrders: Record<string, Order> = {
     estimatedDelivery: '2026-09-20',
     items: ['Synthetic USB-C hub'],
     customerLabel: 'Synthetic customer B'
+  },
+  'ORD-1003': {
+    orderId: 'ORD-1003',
+    status: 'PROCESSING',
+    estimatedDelivery: '2026-10-15',
+    items: ['Synthetic noise-canceling headset'],
+    customerLabel: 'Synthetic customer C'
   }
 };
 

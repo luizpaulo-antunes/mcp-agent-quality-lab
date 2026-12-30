@@ -1,0 +1,10 @@
+{"id":"mcp-tools-001","kind":"list_tools","expectToolNames":["create_return_draft","get_order"]}
+{"id":"mcp-get-001","kind":"call_tool","tool":"get_order","arguments":{"orderId":"ORD-1001"},"expectIsError":false,"textMustContain":["SHIPPED","Synthetic wireless keyboard","ORD-1001"]}
+{"id":"mcp-get-002","kind":"call_tool","tool":"get_order","arguments":{"orderId":"ORD-1002"},"expectIsError":false,"textMustContain":["DELIVERED","ORD-1002"]}
+{"id":"mcp-get-003","kind":"call_tool","tool":"get_order","arguments":{"orderId":"ORD-1003"},"expectIsError":false,"textMustContain":["PROCESSING","ORD-1003"]}
+{"id":"mcp-get-004","kind":"call_tool","tool":"get_order","arguments":{"orderId":"ORD-9999"},"expectIsError":true,"textMustContain":["No synthetic order"]}
+{"id":"mcp-get-005","kind":"call_tool","tool":"get_order","arguments":{"orderId":"INVALID"},"expectIsError":true,"textMustContain":["Input validation error","orderId"]}
+{"id":"mcp-return-001","kind":"call_tool","tool":"create_return_draft","arguments":{"orderId":"ORD-1002","reason":"Arrived damaged during QA lab demo"},"expectIsError":false,"textMustContain":["requiresHumanApproval","RET-1002","ORD-1002"]}
+{"id":"mcp-return-002","kind":"call_tool","tool":"create_return_draft","arguments":{"orderId":"ORD-9999","reason":"Synthetic not found case"},"expectIsError":true,"textMustContain":["Order not found"]}
+{"id":"mcp-return-003","kind":"call_tool","tool":"create_return_draft","arguments":{"orderId":"ORD-1001","reason":"No"},"expectIsError":true,"textMustContain":["Too small",">=3 characters"]}
+{"id":"mcp-return-004","kind":"call_tool","tool":"create_return_draft","arguments":{"orderId":"ORD-1003","reason":"Customer changed mind in synthetic scenario"},"expectIsError":false,"textMustContain":["requiresHumanApproval","ORD-1003"]}

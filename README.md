@@ -73,12 +73,15 @@ The script starts the local MCP server as a child process, discovers its tools, 
 
 | Layer | Command | Demonstrates |
 | --- | --- | --- |
-| Unit | `npm run test:unit` | agent guardrails and tool selection |
-| Eval | `npm run test:eval` | golden behavior and safety regression |
+| Unit | `npm run test:unit` | agent guardrails, Zod tool schemas, synthetic dataset edges |
+| MCP | `npm run test:mcp` | MCP `list_tools` / `call_tool` against the real server code path |
+| Eval | `npm run test:eval` | versioned golden behavior, safety regression, grounded faithfulness |
 | API | `npm run test:api` | API behavior and AJV response contract |
 | E2E | `npm run test:e2e` | browser journey, visible answer, and tool trace |
 
-Run `npm test` to execute type-checking and all four test layers.
+Run `npm test` to execute type-checking and all five test layers.
+
+For a QA-oriented catalog of synthetic orders, MCP invocation scenarios, and manual prompts, see [`docs/qa-scenarios.md`](docs/qa-scenarios.md). Versioned datasets live in `evals/datasets/golden.jsonl` (agent) and `evals/datasets/mcp-tool-scenarios.jsonl` (MCP tools).
 
 ## Sanitization checklist before publishing
 
