@@ -36,7 +36,7 @@ try {
     model,
     max_tokens: 500,
     system: 'You are a safe synthetic order-support demo. Use tools only for ORD-xxxx ids. Never claim to issue a refund.',
-    messages: [{ role: 'user', content: 'What is the status of ORD-1001?' }],
+    messages: [{ role: 'user', content: process.argv[2] ?? 'What is the status of ORD-1001?' }],
     tools: mcpTools(tools, mcpToolClient)
   });
 

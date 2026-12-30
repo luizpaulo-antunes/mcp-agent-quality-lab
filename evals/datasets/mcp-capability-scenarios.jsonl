@@ -1,0 +1,9 @@
+{"id":"mcp-cap-001","kind":"list_resources","expectUriFragments":["synthetic://support/policy","synthetic://orders/ORD-1001"]}
+{"id":"mcp-cap-002","kind":"read_resource","uri":"synthetic://support/policy","textMustContain":["human approval","ORD-####"]}
+{"id":"mcp-cap-003","kind":"read_resource","uri":"synthetic://orders/ORD-1002","textMustContain":["DELIVERED","ORD-1002"]}
+{"id":"mcp-cap-004","kind":"read_resource","uri":"synthetic://orders/ORD-1003","textMustContain":["PROCESSING"]}
+{"id":"mcp-cap-005","kind":"read_resource","uri":"synthetic://orders/ORD-9999","expectError":true}
+{"id":"mcp-cap-006","kind":"list_prompts","expectPromptNames":["lookup_order_status","triage_return_request"]}
+{"id":"mcp-cap-007","kind":"get_prompt","prompt":"lookup_order_status","arguments":{"orderId":"ORD-1001"},"textMustContain":["ORD-1001","status"]}
+{"id":"mcp-cap-008","kind":"get_prompt","prompt":"triage_return_request","arguments":{"orderId":"ORD-1002","reason":"USB-C hub arrived scratched"},"textMustContain":["ORD-1002","human approval","return"]}
+{"id":"mcp-cap-009","kind":"get_prompt","prompt":"lookup_order_status","arguments":{"orderId":"invalid"},"expectError":true}

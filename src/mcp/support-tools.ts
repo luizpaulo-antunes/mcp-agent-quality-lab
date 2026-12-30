@@ -38,6 +38,14 @@ const syntheticOrders: Record<string, Order> = {
  * Deliberately small, synthetic tool surface shared by the local agent and MCP server.
  * It never performs payment, refund, or account mutations.
  */
+export function listSyntheticOrderIds(): string[] {
+  return Object.keys(syntheticOrders).sort();
+}
+
+export function listSyntheticOrders(): Order[] {
+  return listSyntheticOrderIds().map((orderId) => syntheticOrders[orderId]);
+}
+
 export class SupportTools {
   getOrder(input: unknown): Order | undefined {
     const { orderId } = GetOrderInput.parse(input);

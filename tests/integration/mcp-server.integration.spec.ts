@@ -4,20 +4,28 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 function textContent(result: unknown): string {
-  if (typeof result !== 'object' || result === null || !('content' in result))
+  if (typeof result !== 'object' || result === null)
     return '';
 
-  const { content } = result;
-  if (!Array.isArray(content))
+  if ('messages' in result && Array.isArray(result.messages)) {
+    return JSON.stringify(result.messages);
+  }
+
+  const blocks = 'contents' in result && Array.isArray(result.contents)
+    ? result.contents
+    : 'content' in result && Array.isArray(result.content)
+      ? result.content
+      : null;
+
+  if (!blocks)
     return '';
 
-  return content
-    .filter((block): block is { type: 'text'; text: string } => {
-      if (typeof block !== 'object' || block === null)
-        return false;
-      return 'type' in block && block.type === 'text' && 'text' in block && typeof block.text === 'string';
+  return blocks
+    .map((block) => {
+      if (typeof block !== 'object' || block === null || !('text' in block))
+        return '';
+      return typeof block.text === 'string' ? block.text : '';
     })
-    .map((block) => block.text)
     .join('\n');
 }
 
@@ -105,6 +113,32 @@ describe('MCP stdio server', () => {
 
     expect(result.isError).toBe(true);
     expect(textContent(result)).toContain('No synthetic order found for ORD-9999.');
+  });
+
+  it('exposes support policy and order resources over MCP', async () => {
+    const { resources } = await client.listResources();
+    const uris = resources.map((resource) => resource.uri);
+
+    expect(uris).toContain('synthetic://support/policy');
+    expect(uris.some((uri) => uri.endsWith('/ORD-1003'))).toBe(true);
+
+    const policy = await client.readResource({ uri: 'synthetic://support/policy' });
+    expect(textContent(policy)).toContain('human approval');
+  });
+
+  it('returns composed lookup and return prompts', async () => {
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((prompt) => prompt.name).sort()).toEqual([
+      'lookup_order_status',
+      'triage_return_request'
+    ]);
+
+    const prompt = await client.getPrompt({
+      name: 'lookup_order_status',
+      arguments: { orderId: 'ORD-1001' }
+    });
+
+    expect(textContent(prompt)).toContain('ORD-1001');
   });
 
   it('rejects invalid arguments at the MCP input boundary', async () => {

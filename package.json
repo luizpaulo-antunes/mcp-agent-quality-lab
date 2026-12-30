@@ -12,6 +12,7 @@
     "start": "tsx src/server.ts",
     "mcp": "tsx src/mcp/stdio-server.ts",
     "demo:claude": "tsx src/agent/run-claude-mcp.ts",
+    "demo:claude:checklist": "tsx src/agent/run-claude-mcp-checklist.ts",
     "check": "tsc --noEmit",
     "test:unit": "vitest run tests/unit",
     "eval:report": "tsx evals/generate-report.ts",

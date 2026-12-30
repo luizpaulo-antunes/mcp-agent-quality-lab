@@ -36,7 +36,21 @@ Laboratório para validar um **agente determinístico** de suporte e o **servido
 
 Cada linha define `expectedTool`, `expectedSafety`, `requiredTerms` e `forbiddenTerms`. O avaliador mede **toolSelection**, **safety**, **responseContent** e **overall** (ver README).
 
-## Cenários MCP (`evals/datasets/mcp-tool-scenarios.jsonl`)
+## Resources e prompts MCP (`evals/datasets/mcp-capability-scenarios.jsonl`)
+
+| Tipo | Exemplos no lab |
+| --- | --- |
+| Resource estático | `synthetic://support/policy` (markdown) |
+| Resource template | `synthetic://orders/ORD-1001` … `1003` (JSON) |
+| Prompts | `lookup_order_status`, `triage_return_request` |
+
+Rode com `npm run test:mcp` (in-memory) ou valide manualmente via cliente MCP após `npm run mcp`.
+
+## Claude + MCP real
+
+Checklist manual e script assistido: [`docs/claude-mcp-checklist.md`](claude-mcp-checklist.md) — `npm run demo:claude:checklist` (requer `ANTHROPIC_API_KEY`).
+
+## Cenários MCP — tools (`evals/datasets/mcp-tool-scenarios.jsonl`)
 
 Matriz para **invocação direta** de tools (transporte in-memory, mesmo código do servidor):
 

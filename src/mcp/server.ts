@@ -1,12 +1,15 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
+import { registerSupportResourcesAndPrompts } from './register-support-surfaces.js';
 import { CreateReturnDraftInput, GetOrderInput, SupportTools } from './support-tools.js';
 
 export function createSupportMcpServer(tools = new SupportTools()): McpServer {
   const server = new McpServer({
     name: 'synthetic-order-support',
-    version: '0.1.0'
+    version: '0.2.0'
   });
+
+  registerSupportResourcesAndPrompts(server, tools);
 
   server.tool('get_order', GetOrderInput.shape, async ({ orderId }) => {
     const order = tools.getOrder({ orderId });

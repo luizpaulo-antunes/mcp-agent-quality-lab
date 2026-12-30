@@ -23,7 +23,7 @@ AI-agent quality is broader than checking whether a chat screen returns a `200`.
 ## What this demonstrates
 
 - **Agent boundaries:** a deterministic order-support agent can look up a synthetic order or prepare a non-destructive return draft by calling the shared tool implementation directly.
-- **MCP protocol integration:** `get_order` and `create_return_draft` are exposed by a local stdio MCP server and exercised through a real MCP client in the integration suite.
+- **MCP protocol integration:** tools (`get_order`, `create_return_draft`), read-only resources (support policy + order snapshots), and prompts are exposed by a local stdio MCP server and exercised through real MCP clients in the integration suite.
 - **API + contract testing:** Playwright API tests validate behavior and the JSON response schema with AJV.
 - **E2E testing:** Playwright tests the browser flow and visible deterministic tool-call trace.
 - **Evals:** a versioned JSONL golden set validates tool selection, useful behavior, prompt-injection refusal, and synthetic PII handling.
@@ -94,7 +94,7 @@ The script starts the local MCP server as a child process, discovers its tools, 
 
 Run `npm test` to execute type-checking and all five test layers.
 
-For a QA playbook with synthetic orders, MCP invocation scenarios, manual prompts, and category definitions, see [`docs/qa-scenarios.md`](docs/qa-scenarios.md). Versioned datasets live in `evals/datasets/golden.jsonl` (deterministic agent) and `evals/datasets/mcp-tool-scenarios.jsonl` (in-memory MCP tool matrix). `npm run test:mcp` runs both the stdio integration suite and the JSONL-driven in-memory scenarios.
+For a QA playbook with synthetic orders, MCP invocation scenarios, manual prompts, and category definitions, see [`docs/qa-scenarios.md`](docs/qa-scenarios.md). Versioned datasets live in `evals/datasets/golden.jsonl` (deterministic agent), `mcp-tool-scenarios.jsonl`, and `mcp-capability-scenarios.jsonl` (resources/prompts). Real-model validation uses [`docs/claude-mcp-checklist.md`](docs/claude-mcp-checklist.md) and `npm run demo:claude:checklist`. `npm run test:mcp` runs the stdio integration suite plus JSONL-driven in-memory scenarios.
 
 The web demo intentionally calls the shared tool implementation directly to keep its deterministic test path lightweight. Its visible tool-call trace is application metadata, not MCP transport traffic. The MCP integration suite separately starts the stdio server and verifies discovery and execution through the protocol.
 
