@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-test('a user can see an agent answer and MCP tool trace in the browser', async ({ page }) => {
+test('a user can see an agent answer and deterministic tool-call trace in the browser', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('chat-input').fill('Check ORD-1001');
   await page.getByTestId('send-message').click();
 
   await expect(page.getByTestId('agent-answer')).toContainText(/ORD-1001.*shipped/i);
+  await expect(page.getByTestId('tool-trace')).toContainText('Tool-call trace');
   await expect(page.getByTestId('tool-trace')).toContainText('get_order');
   await expect(page.getByTestId('safety-status')).toContainText('none');
 });
@@ -47,3 +48,11 @@ test('an unknown order still renders a lookup tool trace for QA inspection', asy
   await expect(page.getByTestId('agent-answer')).toContainText(/ORD-9999/i);
 });
 
+test('a processing order shows lookup metadata in the UI', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('chat-input').fill('Where is package ORD-1003?');
+  await page.getByTestId('send-message').click();
+
+  await expect(page.getByTestId('agent-answer')).toContainText(/processing/i);
+  await expect(page.getByTestId('tool-trace')).toContainText('get_order');
+});
